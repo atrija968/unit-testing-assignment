@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <title>Sample App</title>
+  </head>
+  <body>
+    <h1>Items</h1>
+    <ul id="items">
+      {% for item in items %}
+        <li data-id="{{item.id}}">{{item.name}}</li>
+      {% endfor %}
+    </ul>
+
+    <h2>Add item</h2>
+    <input id="name" placeholder="item name"/>
+    <button id="add">Add</button>
+
+    <script>
+      document.getElementById('add').addEventListener('click', async () => {
+        const n = document.getElementById('name').value.trim();
+        if (!n) return alert('enter name');
+        const res = await fetch('/api/items', {
+          method: 'POST',
+          headers: {'content-type': 'application/json'},
+          body: JSON.stringify({name: n})
+        });
+        if (res.ok){
+          const item = await res.json();
+          const li = document.createElement('li');
+          li.dataset.id = item.id;
+          li.textContent = item.name;
+          document.getElementById('items').appendChild(li);
+          document.getElementById('name').value = '';
+        } else {
+          const err = await res.json();
+          alert(err.error || 'failed');
+        }
+      });
+    </script>
+  </body>
+</html>
